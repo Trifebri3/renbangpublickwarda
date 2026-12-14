@@ -38,10 +38,10 @@ watch(filters, loadPrograms);
     <PortalLayout>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
             <div class="mb-6">
-                <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Transparansi Program</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Daftar Program</p>
                 <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Program Organisasi</h1>
                 <p class="text-sm text-slate-600 mt-1">
-                    Daftar program publik yang telah terkurasi melalui Public Data Layer REN BANG (tanpa rincian anggaran/dokumen internal).
+                    Daftar program kerja dan kegiatan Kwartir Daerah Gerakan Pramuka Jawa Barat.
                 </p>
             </div>
 

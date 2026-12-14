@@ -38,7 +38,7 @@ watch([selectedYear, selectedStatus], loadAgendas);
                 <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Perencanaan &amp; Jadwal</p>
                 <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Agenda &amp; Rencana Kegiatan Tahunan</h1>
                 <p class="text-sm text-slate-600 mt-1">
-                    Memisahkan secara jelas antara <span class="font-semibold">Agenda</span>, <span class="font-semibold">Rencana Program</span> (telah disetujui publikasi), dan <span class="font-semibold">Realisasi</span>.
+                    Informasi jadwal kegiatan, rencana program tahunan, serta kegiatan yang telah terlaksana di Jawa Barat.
                 </p>
             </div>
 

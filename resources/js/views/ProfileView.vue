@@ -18,15 +18,15 @@ onMounted(async () => {
                 <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
                     <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Tentang Organisasi</p>
                     <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">{{ org.name }}</h1>
-                    <p class="text-sm font-medium text-amber-700 mt-1">{{ org.portal_name }} — {{ org.tagline }}</p>
-                    <p class="text-slate-600 mt-4 leading-relaxed max-w-3xl">{{ org.description }}</p>
+                    <p class="text-sm font-medium text-amber-700 mt-1">RENBANG — {{ org.tagline }}</p>
+                    <p v-if="org.description" class="text-slate-600 mt-4 leading-relaxed max-w-3xl">{{ org.description }}</p>
 
-                    <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-slate-100">
-                        <div>
+                    <div v-if="org.vision || (org.missions && org.missions.length)" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-slate-100">
+                        <div v-if="org.vision">
                             <h2 class="text-base font-bold text-slate-900 mb-2">Visi</h2>
                             <p class="text-sm text-slate-600 leading-relaxed">{{ org.vision }}</p>
                         </div>
-                        <div>
+                        <div v-if="org.missions && org.missions.length">
                             <h2 class="text-base font-bold text-slate-900 mb-2">Misi</h2>
                             <ul class="space-y-2 text-sm text-slate-600 list-disc pl-5">
                                 <li v-for="m in org.missions" :key="m">{{ m }}</li>

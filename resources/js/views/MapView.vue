@@ -63,10 +63,10 @@ watch(filters, () => {
     <PortalLayout>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
             <div class="mb-6">
-                <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Interactive GIS Program Map</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Pemetaan Wilayah</p>
                 <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Peta Program &amp; Lokasi Kegiatan</h1>
                 <p class="text-sm text-slate-600 mt-1">
-                    Jelajahi persebaran program publik Kwarda Jawa Barat berdasarkan tahun, bidang pelaksana, kategori, dan status kegiatan.
+                    Jelajahi persebaran program Kwarda Jawa Barat berdasarkan tahun, bidang pelaksana, kategori, dan status kegiatan.
                 </p>
             </div>
 
@@ -115,7 +115,7 @@ watch(filters, () => {
                     <ProgramMapCanvas
                         :locations="locations"
                         :selected-id="selectedLocation?.id || null"
-                        height-class="h-[560px]"
+                        height-class="h-[360px] sm:h-[460px] lg:h-[560px]"
                         @select-location="(loc) => (selectedLocation = loc)"
                     />
                     <div class="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-600">

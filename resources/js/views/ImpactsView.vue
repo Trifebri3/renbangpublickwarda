@@ -15,10 +15,10 @@ onMounted(async () => {
     <PortalLayout>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
             <div class="mb-6">
-                <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Akuntabilitas Publik</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Hasil &amp; Kontribusi</p>
                 <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Capaian &amp; Dampak Organisasi</h1>
                 <p class="text-sm text-slate-600 mt-1">
-                    Ringkasan capaian dan dampak non-keuangan secara agregat tanpa membuka rincian keuangan internal.
+                    Ringkasan capaian program dan partisipasi masyarakat di seluruh bidang pelaksana Kwarda Jawa Barat.
                 </p>
             </div>
 
