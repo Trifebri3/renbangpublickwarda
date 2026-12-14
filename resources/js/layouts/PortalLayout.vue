@@ -12,7 +12,6 @@ const navItems = [
     { to: '/berita', label: 'Berita & Artikel' },
     { to: '/program', label: 'Program Organisasi' },
     { to: '/capaian', label: 'Capaian & Dampak' },
-    { to: '/profil', label: 'Profil Organisasi' },
     { to: '/galeri', label: 'Galeri Kegiatan' },
 ];
 
