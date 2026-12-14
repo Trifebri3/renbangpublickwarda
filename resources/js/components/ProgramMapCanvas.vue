@@ -9,7 +9,11 @@ const props = defineProps({
         default: () => [],
     },
     selectedId: {
-        type: Number,
+        type: [Number, String],
+        default: null,
+    },
+    selectedRegionName: {
+        type: String,
         default: null,
     },
     heightClass: {
@@ -18,30 +22,112 @@ const props = defineProps({
     },
 });
 
-const emit = defineEmits(['select-location']);
+const emit = defineEmits(['select-location', 'select-region']);
 
 const mapEl = ref(null);
 let map = null;
+let geoJsonLayer = null;
 let clusterGroup = null;
+let geoData = null;
+
+function normalizeRegionName(name) {
+    return String(name || '')
+        .toLowerCase()
+        .replace(/^kab\.\s*/i, 'kabupaten ')
+        .trim();
+}
+
+function findLocationForRegion(regionName) {
+    const target = normalizeRegionName(regionName);
+    const bareTarget = target.replace(/^(kabupaten|kota)\s+/i, '');
+
+    return props.locations.find((loc) => {
+        const reg = normalizeRegionName(loc.regency);
+        const locName = normalizeRegionName(loc.name);
+        if (reg === target || locName === target) return true;
+        if (target.startsWith('kota ') && reg.includes(target)) return true;
+        if (target.startsWith('kabupaten ') && !reg.includes('kota ') && reg.includes(bareTarget)) return true;
+        return false;
+    }) || null;
+}
 
 function statusColor(programs) {
-    if (!programs || programs.length === 0) return '#5C3D24';
+    if (!programs || programs.length === 0) return '#64748B';
     const statuses = programs.map((p) => p.status);
     if (statuses.includes('Berjalan')) return '#C58B2B';
     if (statuses.includes('Selesai')) return '#1B5E46';
     return '#5C3D24';
 }
 
+function polygonStyle(feature) {
+    const regionName = feature?.properties?.nama || '';
+    const loc = findLocationForRegion(regionName);
+    const hasPrograms = Boolean(loc && loc.programs && loc.programs.length > 0);
+    const isSelected = props.selectedRegionName && normalizeRegionName(props.selectedRegionName) === normalizeRegionName(regionName);
+
+    return {
+        fillColor: hasPrograms ? statusColor(loc.programs) : '#64748B',
+        fillOpacity: isSelected ? 0.72 : (hasPrograms ? 0.55 : 0.35),
+        color: isSelected ? '#E5B869' : '#FFFFFF',
+        weight: isSelected ? 3 : 1.5,
+        opacity: 0.92,
+    };
+}
+
+function renderGeoJson() {
+    if (!map || !geoData) return;
+
+    if (geoJsonLayer) {
+        map.removeLayer(geoJsonLayer);
+    }
+
+    geoJsonLayer = L.geoJSON(geoData, {
+        style: polygonStyle,
+        onEachFeature: (feature, layer) => {
+            const regionName = feature?.properties?.nama || 'Wilayah Jawa Barat';
+            const loc = findLocationForRegion(regionName);
+            const count = loc?.programs?.length || 0;
+
+            layer.bindTooltip(
+                `<div class="text-xs font-bold">${regionName}</div><div class="text-[11px] text-slate-600">${count > 0 ? `${count} program NPHD` : 'Belum ada program NPHD'}</div>`,
+                { sticky: true }
+            );
+
+            layer.on('mouseover', () => {
+                layer.setStyle({
+                    weight: 2.5,
+                    color: '#E5B869',
+                    fillOpacity: 0.7,
+                });
+            });
+
+            layer.on('mouseout', () => {
+                if (geoJsonLayer) {
+                    geoJsonLayer.resetStyle(layer);
+                }
+            });
+
+            layer.on('click', () => {
+                if (loc) {
+                    emit('select-location', { ...loc, regionName });
+                } else {
+                    emit('select-region', regionName);
+                }
+            });
+        },
+    }).addTo(map);
+}
+
 function createPinIcon(location, isSelected) {
     const color = statusColor(location.programs);
     const count = location.programs?.length || 1;
-    const ring = isSelected ? 'ring-4 ring-amber-400 scale-110' : '';
+    const ring = isSelected ? 'ring-4 ring-[#E5B869] scale-110' : '';
 
     return L.divIcon({
         className: 'custom-renbang-pin',
-        html: `<div class="flex items-center justify-center w-9 h-9 rounded-full text-white text-xs font-bold shadow-lg border-2 border-white transition-transform ${ring}" style="background-color:${color}">${count}</div>`,
-        iconSize: [36, 36],
-        iconAnchor: [18, 18],
+        html: `<div class="flex items-center justify-center w-8 h-8 rounded-full text-white text-xs font-bold shadow-lg border-2 border-white transition-transform ${ring}" style="background-color:${color}">${count}</div>`,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
     });
 }
 
@@ -49,7 +135,6 @@ function renderMarkers() {
     if (!map || !clusterGroup) return;
 
     clusterGroup.clearLayers();
-    const bounds = [];
 
     props.locations.forEach((loc) => {
         const isSelected = props.selectedId === loc.id;
@@ -67,20 +152,18 @@ function renderMarkers() {
         });
 
         clusterGroup.addLayer(marker);
-        bounds.push([loc.lat, loc.lng]);
     });
-
-    if (bounds.length > 0 && !props.selectedId) {
-        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 11 });
-    }
 }
 
-onMounted(() => {
+onMounted(async () => {
     map = L.map(mapEl.value, {
         center: [-6.95, 107.62],
         zoom: 8,
         scrollWheelZoom: true,
+        zoomControl: false,
     });
+
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
 
     const satelliteBase = L.tileLayer(
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
@@ -123,13 +206,27 @@ onMounted(() => {
         maxClusterRadius: 45,
     });
 
+    try {
+        const res = await fetch('/geojson/jawa-barat.geojson');
+        if (res.ok) {
+            geoData = await res.json();
+            renderGeoJson();
+            if (geoJsonLayer) {
+                map.fitBounds(geoJsonLayer.getBounds(), { padding: [16, 16] });
+            }
+        }
+    } catch {
+        // GeoJSON unavailable
+    }
+
     map.addLayer(clusterGroup);
     renderMarkers();
 });
 
 watch(
-    () => [props.locations, props.selectedId],
+    () => [props.locations, props.selectedId, props.selectedRegionName],
     () => {
+        renderGeoJson();
         renderMarkers();
     },
     { deep: true }
@@ -144,5 +241,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div ref="mapEl" class="w-full rounded-2xl overflow-hidden z-0" :class="heightClass"></div>
+    <div class="relative w-full rounded-2xl overflow-hidden" :class="heightClass">
+        <div ref="mapEl" class="w-full h-full z-0"></div>
+
+        <div class="hidden sm:block absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur-xs rounded-xl border border-[#E8E0D5] px-3.5 py-2.5 shadow-md text-[11px] text-[#241A12]">
+            <p class="font-bold uppercase tracking-wider text-[10px] text-[#7D6E60] mb-1.5">Status Program NPHD</p>
+            <div class="space-y-1">
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#1B5E46]"></span> Selesai</div>
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#C58B2B]"></span> Berjalan</div>
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#5C3D24]"></span> Rencana</div>
+                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#64748B]"></span> Belum Ada Program</div>
+            </div>
+        </div>
+    </div>
 </template>
