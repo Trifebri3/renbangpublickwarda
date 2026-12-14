@@ -35,15 +35,15 @@ onMounted(async () => {
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
-                    <h2 class="text-lg font-bold text-slate-900 mb-4">12 Bidang Pelaksana</h2>
+                <div class="bg-white rounded-2xl border border-[#E8E0D5] p-6 sm:p-8 shadow-xs">
+                    <h2 class="text-lg font-bold text-[#2D1E12] mb-4">Bidang Pelaksana</h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         <div
                             v-for="(b, idx) in org.bidang_list"
                             :key="b"
-                            class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 flex items-center gap-3"
+                            class="rounded-xl border border-[#E8E0D5] bg-[#FAF8F4] px-4 py-3 text-sm font-medium text-[#2D1E12] flex items-center gap-3"
                         >
-                            <span class="w-6 h-6 rounded-lg bg-amber-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                            <span class="w-6 h-6 rounded-lg bg-[#2D1E12] text-[#E5B869] text-xs font-bold flex items-center justify-center shrink-0">
                                 {{ idx + 1 }}
                             </span>
                             <span>{{ b }}</span>

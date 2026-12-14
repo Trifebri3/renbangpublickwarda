@@ -118,11 +118,11 @@ watch(filters, () => {
                         height-class="h-[360px] sm:h-[460px] lg:h-[560px]"
                         @select-location="(loc) => (selectedLocation = loc)"
                     />
-                    <div class="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-600">
-                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-600"></span> Selesai</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-600"></span> Berjalan</span>
-                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-600"></span> Rencana</span>
-                        <span class="ml-auto font-medium text-slate-500">
+                    <div class="mt-3 flex flex-wrap items-center gap-4 text-xs text-[#6B5B4D]">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#1B5E46]"></span> Selesai</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#C58B2B]"></span> Berjalan</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#5C3D24]"></span> Rencana</span>
+                        <span class="ml-auto font-medium text-[#7D6E60]">
                             {{ loading ? 'Memuat...' : `${locations.length} lokasi ditemukan` }}
                         </span>
                     </div>

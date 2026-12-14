@@ -11,20 +11,20 @@ const props = defineProps({
 const badgeClass = computed(() => {
     switch (props.status) {
         case 'Selesai':
-            return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            return 'bg-[#EAF4EF] text-[#1B5E46] border-[#C5E0D3]';
         case 'Berjalan':
-            return 'bg-sky-50 text-sky-700 border-sky-200';
+            return 'bg-[#FBF3E4] text-[#9A6512] border-[#EBD6AE]';
         case 'Rencana':
-            return 'bg-amber-50 text-amber-800 border-amber-200';
+            return 'bg-[#F4EFE8] text-[#5C3D24] border-[#DDD2C3]';
         default:
-            return 'bg-slate-100 text-slate-700 border-slate-200';
+            return 'bg-[#F4EFE8] text-[#5C3D24] border-[#DDD2C3]';
     }
 });
 </script>
 
 <template>
     <span
-        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border"
+        class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
         :class="badgeClass"
     >
         {{ status }}

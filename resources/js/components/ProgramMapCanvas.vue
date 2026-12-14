@@ -25,11 +25,11 @@ let map = null;
 let clusterGroup = null;
 
 function statusColor(programs) {
-    if (!programs || programs.length === 0) return '#d97706';
+    if (!programs || programs.length === 0) return '#5C3D24';
     const statuses = programs.map((p) => p.status);
-    if (statuses.includes('Berjalan')) return '#0284c7';
-    if (statuses.includes('Selesai')) return '#059669';
-    return '#d97706';
+    if (statuses.includes('Berjalan')) return '#C58B2B';
+    if (statuses.includes('Selesai')) return '#1B5E46';
+    return '#5C3D24';
 }
 
 function createPinIcon(location, isSelected) {

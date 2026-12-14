@@ -7,14 +7,14 @@ use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /**
- * Fetches public-approved data strictly from the REN BANG Public Data Layer API.
- * Returns empty datasets when the upstream API has no data or is unreachable (no fake/dummy data).
+ * Fetches live data from RENBANG (renbang.kwardajabar.id).
+ * Never caches failed/unreachable responses and never fabricates dummy data.
  */
 class RenbangApiService
 {
     public function getSummary(): array
     {
-        return $this->fetch('/api/public/summary', [], fn () => [
+        return $this->fetch('/api/public/summary', [], [
             'source' => 'unavailable',
             'data' => [
                 'bidang_count' => 0,
@@ -31,7 +31,7 @@ class RenbangApiService
 
     public function getMapLocations(array $filters = []): array
     {
-        return $this->fetch('/api/public/map-locations', $filters, fn () => [
+        return $this->fetch('/api/public/map-locations', $filters, [
             'source' => 'unavailable',
             'data' => [],
         ]);
@@ -39,7 +39,7 @@ class RenbangApiService
 
     public function getPrograms(array $filters = []): array
     {
-        return $this->fetch('/api/public/programs', $filters, fn () => [
+        return $this->fetch('/api/public/programs', $filters, [
             'source' => 'unavailable',
             'data' => [],
         ]);
@@ -47,7 +47,7 @@ class RenbangApiService
 
     public function getAgendas(array $filters = []): array
     {
-        return $this->fetch('/api/public/agendas', $filters, fn () => [
+        return $this->fetch('/api/public/agendas', $filters, [
             'source' => 'unavailable',
             'data' => [],
         ]);
@@ -55,7 +55,7 @@ class RenbangApiService
 
     public function getArticles(array $filters = []): array
     {
-        return $this->fetch('/api/public/articles', $filters, fn () => [
+        return $this->fetch('/api/public/articles', $filters, [
             'source' => 'unavailable',
             'data' => [],
         ]);
@@ -63,12 +63,12 @@ class RenbangApiService
 
     public function getArticle(string $slug): ?array
     {
-        return $this->fetch("/api/public/articles/{$slug}", [], fn () => null);
+        return $this->fetch("/api/public/articles/{$slug}", [], null);
     }
 
     public function getImpacts(): array
     {
-        return $this->fetch('/api/public/impacts', [], fn () => [
+        return $this->fetch('/api/public/impacts', [], [
             'source' => 'unavailable',
             'data' => [
                 'highlights' => [],
@@ -79,7 +79,7 @@ class RenbangApiService
 
     public function getGallery(array $filters = []): array
     {
-        return $this->fetch('/api/public/gallery', $filters, fn () => [
+        return $this->fetch('/api/public/gallery', $filters, [
             'source' => 'unavailable',
             'data' => [],
         ]);
@@ -87,13 +87,13 @@ class RenbangApiService
 
     public function getOrganization(): array
     {
-        return $this->fetch('/api/public/organization', [], fn () => [
+        return $this->fetch('/api/public/organization', [], [
             'source' => 'unavailable',
             'data' => [
                 'name' => 'Kwartir Daerah Gerakan Pramuka Jawa Barat',
-                'portal_name' => 'REN BANG Public Portal',
-                'tagline' => 'Connecting Programs, Mapping Impact, Empowering Communities.',
-                'description' => '',
+                'portal_name' => 'RENBANG Kwarda Jawa Barat',
+                'tagline' => 'Satyaku Kudarmakan, Darmaku Kubaktikan.',
+                'description' => 'Kwartir Daerah Gerakan Pramuka Jawa Barat membina generasi muda dan menggerakkan pengabdian masyarakat di 27 Kwartir Cabang se-Jawa Barat.',
                 'vision' => '',
                 'missions' => [],
                 'bidang_list' => [],
@@ -101,40 +101,44 @@ class RenbangApiService
         ]);
     }
 
-    private function fetch(string $endpoint, array $query, callable $emptyFallback): mixed
+    private function fetch(string $endpoint, array $query, mixed $emptyFallback): mixed
     {
         $cleanQuery = array_filter($query, fn ($v) => $v !== null && $v !== '');
-        $cacheKey = 'renbang_public:' . md5($endpoint . ':' . json_encode($cleanQuery));
-        $ttl = config('services.renbang.cache_ttl', 300);
+        $cacheKey = 'renbang_live:' . md5($endpoint . ':' . json_encode($cleanQuery));
+        $ttl = (int) config('services.renbang.cache_ttl', 60);
 
-        return Cache::remember($cacheKey, $ttl, function () use ($endpoint, $cleanQuery, $emptyFallback) {
-            $baseUrl = config('services.renbang.url');
-            $timeout = config('services.renbang.timeout', 8);
-            $token = config('services.renbang.token');
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
 
-            try {
-                $request = Http::baseUrl($baseUrl)
-                    ->timeout($timeout)
-                    ->acceptJson();
+        $baseUrl = config('services.renbang.url');
+        $timeout = (int) config('services.renbang.timeout', 8);
+        $token = config('services.renbang.token');
 
-                if ($token) {
-                    $request = $request->withToken($token);
-                }
+        try {
+            $request = Http::baseUrl($baseUrl)
+                ->timeout($timeout)
+                ->acceptJson();
 
-                $response = $request->get($endpoint, $cleanQuery);
-
-                if ($response->successful()) {
-                    $payload = $response->json();
-                    if (is_array($payload)) {
-                        $payload['source'] = 'renbang_api';
-                        return $payload;
-                    }
-                }
-            } catch (Throwable) {
-                // Upstream REN BANG API unreachable; return empty dataset.
+            if ($token) {
+                $request = $request->withToken($token);
             }
 
-            return $emptyFallback();
-        });
+            $response = $request->get($endpoint, $cleanQuery);
+
+            if ($response->successful()) {
+                $payload = $response->json();
+                if (is_array($payload)) {
+                    $payload['source'] = 'renbang_live';
+                    Cache::put($cacheKey, $payload, $ttl);
+                    return $payload;
+                }
+            }
+        } catch (Throwable) {
+            // Upstream unreachable; return empty without caching failure.
+        }
+
+        return $emptyFallback;
     }
 }
