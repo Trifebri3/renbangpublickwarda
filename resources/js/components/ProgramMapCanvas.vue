@@ -89,7 +89,9 @@ function renderGeoJson() {
             const count = loc?.programs?.length || 0;
 
             layer.bindTooltip(
-                `<div class="text-xs font-bold">${regionName}</div><div class="text-[11px] text-slate-600">${count > 0 ? `${count} program NPHD` : 'Belum ada program NPHD'}</div>`,
+                count > 0
+                    ? `<div class="text-xs font-bold">${regionName}</div><div class="text-[11px] text-slate-600">${count} program</div>`
+                    : `<div class="text-xs font-bold">${regionName}</div><div class="text-[11px] text-slate-600">Jawa Barat</div>`,
                 { sticky: true }
             );
 
@@ -244,8 +246,8 @@ onBeforeUnmount(() => {
     <div class="relative w-full rounded-2xl overflow-hidden" :class="heightClass">
         <div ref="mapEl" class="w-full h-full z-0"></div>
 
-        <div class="hidden sm:block absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur-xs rounded-xl border border-[#E8E0D5] px-3.5 py-2.5 shadow-md text-[11px] text-[#241A12]">
-            <p class="font-bold uppercase tracking-wider text-[10px] text-[#7D6E60] mb-1.5">Status Program NPHD</p>
+        <div v-if="locations.length > 0" class="hidden sm:block absolute bottom-3 left-3 z-[400] bg-white/95 backdrop-blur-xs rounded-xl border border-[#E8E0D5] px-3.5 py-2.5 shadow-md text-[11px] text-[#241A12]">
+            <p class="font-bold uppercase tracking-wider text-[10px] text-[#7D6E60] mb-1.5">Status Program</p>
             <div class="space-y-1">
                 <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#1B5E46]"></span> Selesai</div>
                 <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#C58B2B]"></span> Berjalan</div>
