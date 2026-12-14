@@ -144,5 +144,5 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div ref="mapEl" class="w-full rounded-2xl overflow-hidden border border-slate-200 z-0" :class="heightClass"></div>
+    <div ref="mapEl" class="w-full rounded-2xl overflow-hidden z-0" :class="heightClass"></div>
 </template>
