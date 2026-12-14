@@ -39,7 +39,11 @@ watch(selectedBidang, loadGallery);
                 </select>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div v-if="items.length === 0" class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
+                Belum ada dokumentasi galeri kegiatan yang dipublikasikan.
+            </div>
+
+            <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 <div
                     v-for="item in items"
                     :key="item.id"

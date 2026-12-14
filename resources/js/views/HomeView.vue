@@ -64,25 +64,25 @@ function handleSelectLocation(loc) {
                 <div class="lg:col-span-5 grid grid-cols-2 gap-4">
                     <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
                         <p class="text-xs uppercase tracking-wider text-slate-400">Bidang Pelaksana</p>
-                        <p class="text-3xl font-bold text-amber-400 mt-1">{{ portal.summary?.bidang_count ?? 12 }}</p>
+                        <p class="text-3xl font-bold text-amber-400 mt-1">{{ portal.summary?.bidang_count ?? 0 }}</p>
                         <p class="text-xs text-slate-400 mt-1">Bidang aktif Kwarda</p>
                     </div>
                     <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
                         <p class="text-xs uppercase tracking-wider text-slate-400">Program Publik</p>
-                        <p class="text-3xl font-bold text-white mt-1">{{ portal.summary?.program_count ?? '—' }}</p>
-                        <p class="text-xs text-slate-400 mt-1">Disetujui untuk publik</p>
+                        <p class="text-3xl font-bold text-white mt-1">{{ portal.summary?.program_count ?? 0 }}</p>
+                        <p class="text-xs text-slate-400 mt-1">Tercatat di REN BANG</p>
                     </div>
                     <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
                         <p class="text-xs uppercase tracking-wider text-slate-400">Titik Lokasi</p>
-                        <p class="text-3xl font-bold text-emerald-400 mt-1">{{ portal.summary?.location_count ?? '—' }}</p>
+                        <p class="text-3xl font-bold text-emerald-400 mt-1">{{ portal.summary?.location_count ?? 0 }}</p>
                         <p class="text-xs text-slate-400 mt-1">Tersebar di Jawa Barat</p>
                     </div>
                     <div class="rounded-2xl bg-white/5 border border-white/10 p-5">
-                        <p class="text-xs uppercase tracking-wider text-slate-400">Penerima Manfaat</p>
+                        <p class="text-xs uppercase tracking-wider text-slate-400">Capaian Peserta</p>
                         <p class="text-3xl font-bold text-sky-400 mt-1">
-                            {{ (portal.summary?.beneficiaries_count ?? 48500).toLocaleString('id-ID') }}+
+                            {{ (portal.summary?.beneficiaries_count ?? 0).toLocaleString('id-ID') }}
                         </p>
-                        <p class="text-xs text-slate-400 mt-1">Agregat masyarakat</p>
+                        <p class="text-xs text-slate-400 mt-1">Agregat peserta</p>
                     </div>
                 </div>
             </div>
@@ -118,7 +118,10 @@ function handleSelectLocation(loc) {
                         Semua Agenda &rarr;
                     </RouterLink>
                 </div>
-                <div class="space-y-3">
+                <div v-if="agendas.length === 0" class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">
+                    Belum ada agenda atau rencana yang dipublikasikan.
+                </div>
+                <div v-else class="space-y-3">
                     <div
                         v-for="item in agendas"
                         :key="item.id"
@@ -142,7 +145,10 @@ function handleSelectLocation(loc) {
                         Semua Artikel &rarr;
                     </RouterLink>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div v-if="articles.length === 0" class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">
+                    Belum ada berita atau artikel yang dipublikasikan.
+                </div>
+                <div v-else class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <RouterLink
                         v-for="art in articles"
                         :key="art.slug"

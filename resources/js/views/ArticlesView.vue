@@ -75,6 +75,10 @@ watch([selectedCategory, search], loadArticles);
 
             <div v-if="loading" class="py-12 text-center text-sm text-slate-500">Memuat artikel...</div>
 
+            <div v-else-if="articles.length === 0" class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
+                Belum ada berita atau artikel yang dipublikasikan.
+            </div>
+
             <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <RouterLink
                     v-for="art in articles"
