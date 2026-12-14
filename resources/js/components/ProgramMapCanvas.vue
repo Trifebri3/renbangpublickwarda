@@ -82,10 +82,41 @@ onMounted(() => {
         scrollWheelZoom: true,
     });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 18,
-    }).addTo(map);
+    const satelliteBase = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics',
+            maxZoom: 19,
+        }
+    );
+
+    const satelliteLabels = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+        {
+            maxZoom: 19,
+            pane: 'overlayPane',
+        }
+    );
+
+    const satelliteGroup = L.layerGroup([satelliteBase, satelliteLabels]).addTo(map);
+
+    const streetLayer = L.tileLayer(
+        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+        {
+            attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+            subdomains: 'abcd',
+            maxZoom: 19,
+        }
+    );
+
+    L.control.layers(
+        {
+            Satelit: satelliteGroup,
+            'Peta Wilayah': streetLayer,
+        },
+        null,
+        { position: 'topright' }
+    ).addTo(map);
 
     clusterGroup = L.markerClusterGroup({
         showCoverageOnHover: false,
