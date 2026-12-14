@@ -132,7 +132,7 @@ onMounted(() => {
                 </div>
             </div>
             <div class="border-t border-slate-800 py-4 px-4 text-center text-xs text-slate-500">
-                &copy; {{ new Date().getFullYear() }} Kwartir Daerah Gerakan Pramuka Jawa Barat
+                &copy; {{ new Date().getFullYear() }} Bidang Perencanaan dan Pengembangan Gerakan Pramuka Kwarda Jawa Barat
             </div>
         </footer>
     </div>
